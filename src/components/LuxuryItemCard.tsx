@@ -10,14 +10,15 @@ interface LuxuryItemCardProps {
   image: string;
   price: number;
   location: string;
-  type: "jet" | "yacht" | "car";
+  type: "jet" | "yacht" | "car" | "villa";
 }
 
 export function LuxuryItemCard({ id, name, image, price, location, type }: LuxuryItemCardProps) {
   const routes = {
     jet: `/jet/${id}`,
     yacht: `/yacht/${id}`,
-    car: `/car/${id}`
+    car: `/car/${id}`,
+    villa: `/villa/${id}`
   };
 
   return (

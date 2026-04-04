@@ -33,25 +33,74 @@ const App = () => {
 
   const experienceCards = [
     {
-      id: 1,
-      title: "PRIVATE JET CHARTER",
-      location: "St Tropez",
-      image: "/lovable-uploads/d71e8243-2d69-4f47-97ac-d3116a6571a2.png",
-      path: "/jets"
+      id: 0,
+      title: "BROWSE ALL EXPERIENCES",
+      location: "Worldwide",
+      image: "/experiences/ahpo-superyacht.jpg",
+      path: "/browse"
     },
     {
-      id: 2,
+      id: 1,
       title: "SUPERYACHT CHARTER",
       location: "Monaco",
-      image: "/lovable-uploads/481a8e96-2111-40fa-9690-2f831de110b3.png",
+      image: "/lovable-uploads/superyacht-sophia.jpg",
       path: "/yachts"
     },
     {
+      id: 2,
+      title: "PRIVATE JET CHARTER",
+      location: "St Moritz",
+      image: "/lovable-uploads/privatejet-falcon.jpg",
+      path: "/jets"
+    },
+    {
       id: 3,
-      title: "LUXURY CAR RENTAL",
-      location: "Dubai",
-      image: "/lovable-uploads/ae3062db-20b8-4e81-bd9a-f7e67c0257a5.png",
+      title: "HELICOPTER CHARTER",
+      location: "Côte d'Azur",
+      image: "/experiences/helicopter-cotedazur.jpeg",
+      path: "/helicopters"
+    },
+    {
+      id: 4,
+      title: "SUPERCAR RENTAL",
+      location: "Monaco",
+      image: "/lovable-uploads/supercar-mclaren.jpg",
       path: "/cars"
+    },
+    {
+      id: 5,
+      title: "LUXURY VILLA RENTAL",
+      location: "Bali",
+      image: "/lovable-uploads/luxury-villa.jpg",
+      path: "/villas"
+    },
+    {
+      id: 6,
+      title: "EXCLUSIVE EVENTS",
+      location: "Monaco",
+      image: "/experiences/f1-monaco.jpg",
+      path: "/events"
+    },
+    {
+      id: 7,
+      title: "FINE DINING",
+      location: "Beverly Hills",
+      image: "/experiences/novikov-beverly-hills.jpg",
+      path: "/dining"
+    },
+    {
+      id: 8,
+      title: "BARS & NIGHTCLUBS",
+      location: "Bali",
+      image: "/experiences/savaya-beach-club.jpg",
+      path: "/nightlife"
+    },
+    {
+      id: 9,
+      title: "FASHION SHOWS",
+      location: "Milan",
+      image: "/experiences/milan-fashion-week.jpg",
+      path: "/fashion"
     }
   ];
 
@@ -69,30 +118,30 @@ const App = () => {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-black">
+    <div className="min-h-screen bg-black">
       <Navbar />
-      <main className="flex-grow">
+      <main>
         <div className="flex flex-col w-full">
           {experienceCards.map((card) => (
             <Link 
               key={card.id} 
               to={card.path} 
-              className="relative w-full h-[33.33vh] block"
+              className="relative w-full block"
               onClick={() => sessionStorage.setItem("browsingSession", "true")}
             >
               <img 
                 src={card.image} 
                 alt={card.title}
-                className="w-full h-full object-cover"
+                className="w-full h-auto object-contain"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-4 flex justify-between items-center w-full">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 p-6 flex justify-between items-center w-full">
                 <div>
-                  <h2 className="text-white text-xl font-bold">{card.title}</h2>
-                  <p className="text-white/80 text-sm">{card.location}</p>
+                  <h2 className="text-white text-2xl font-bold tracking-wide">{card.title}</h2>
+                  <p className="text-white/80 text-base">{card.location}</p>
                 </div>
-                <button className="text-white p-2">
-                  <Star className="h-6 w-6" />
+                <button className="text-white p-2 hover:text-[#ff5e62] transition-colors">
+                  <Star className="h-7 w-7" />
                 </button>
               </div>
             </Link>

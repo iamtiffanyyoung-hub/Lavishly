@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
@@ -8,7 +7,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent } from "@/components/ui/card";
 import { DateRange } from "react-day-picker";
 import { addDays } from "date-fns";
-import { MapPin, Users, Plane, ArrowLeft, Star } from "lucide-react";
+import { MapPin, Users, Plane, ArrowLeft, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -17,23 +16,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-
-// This would normally come from a database or API
-const jetDetail = {
-  id: "g650er",
-  name: "Gulfstream G650ER",
-  image: "https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&q=80&w=1000",
-  images: [
-    "https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&q=80&w=1000",
-    "https://images.unsplash.com/photo-1570710891163-6d3b5c47248b?auto=format&fit=crop&q=80&w=1000",
-    "https://images.unsplash.com/photo-1608228079968-440a0c833b6e?auto=format&fit=crop&q=80&w=1000"
-  ],
-  price: 12000,
-  location: "New York",
-  capacity: 19,
-  range: "7,500 nm",
-  description: "The Gulfstream G650ER is an ultra-long-range business jet that can fly up to 7,500 nautical miles/13,890 kilometers at Mach 0.85 and 6,400 nm/11,853 km at Mach 0.90. This jet sets the standard for performance, passenger comfort and cabin technology."
-};
+import { privateJets } from "@/data/experiences";
 
 const JetDetail = () => {
   const { id } = useParams();
@@ -43,9 +26,35 @@ const JetDetail = () => {
   });
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  // In a real app, we would fetch the jet details based on the ID
-  const jet = jetDetail;
+  const jet = privateJets.find(j => j.id === id);
+
+  if (!jet) {
+    return (
+      <>
+        <Navbar />
+        <main className="pt-16 min-h-screen bg-gray-50 flex items-center justify-center">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold mb-4">Jet not found</h1>
+            <Link to="/jets" className="text-blue-500 hover:underline">
+              Back to Jets
+            </Link>
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  const images = jet.images || [jet.image];
+
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % images.length);
+  };
+
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
 
   return (
     <>
@@ -63,36 +72,90 @@ const JetDetail = () => {
           </div>
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
-              <div className="aspect-[16/9] overflow-hidden rounded-lg relative">
-                <img
-                  src={jet.image}
-                  alt={jet.name}
-                  className="w-full h-full object-cover"
-                />
-                <button className="absolute top-4 right-4 p-2 rounded-full bg-white/80 hover:bg-white">
-                  <Star className="h-5 w-5" />
-                </button>
+              <div className="relative">
+                <div className="aspect-[16/9] overflow-hidden rounded-lg relative">
+                  <img
+                    src={images[currentImageIndex]}
+                    alt={`${jet.brand || jet.title} - Image ${currentImageIndex + 1}`}
+                    className="w-full h-full object-cover transition-opacity duration-300"
+                  />
+                  <button className="absolute top-4 right-4 p-2 rounded-full bg-white/80 hover:bg-white">
+                    <Star className="h-5 w-5" />
+                  </button>
+
+                  {images.length > 1 && (
+                    <>
+                      <button
+                        onClick={prevImage}
+                        className="absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 hover:bg-black/70 text-white transition-colors"
+                      >
+                        <ChevronLeft className="h-6 w-6" />
+                      </button>
+                      <button
+                        onClick={nextImage}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 hover:bg-black/70 text-white transition-colors"
+                      >
+                        <ChevronRight className="h-6 w-6" />
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {images.length > 1 && (
+                  <div className="flex justify-center gap-2 mt-4">
+                    {images.map((_, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setCurrentImageIndex(index)}
+                        className={`w-2 h-2 rounded-full transition-colors ${
+                          index === currentImageIndex ? 'bg-black' : 'bg-gray-300 hover:bg-gray-400'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {images.length > 1 && (
+                  <div className="flex gap-2 mt-4 overflow-x-auto pb-2">
+                    {images.map((img, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setCurrentImageIndex(index)}
+                        className={`flex-shrink-0 w-20 h-14 rounded-lg overflow-hidden border-2 transition-colors ${
+                          index === currentImageIndex ? 'border-black' : 'border-transparent hover:border-gray-300'
+                        }`}
+                      >
+                        <img src={img} alt={`Thumbnail ${index + 1}`} className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
+
               <div>
                 <h1 className="text-3xl font-semibold text-gray-800 mb-4">
-                  {jet.name}
+                  {jet.brand || jet.title}
                 </h1>
                 <div className="flex flex-wrap gap-4 text-gray-500 mb-6">
                   <div className="flex items-center">
                     <MapPin className="h-5 w-5 mr-2" />
                     {jet.location}
                   </div>
-                  <div className="flex items-center">
-                    <Users className="h-5 w-5 mr-2" />
-                    {jet.capacity} Passengers
-                  </div>
-                  <div className="flex items-center">
-                    <Plane className="h-5 w-5 mr-2" />
-                    {jet.range} Range
-                  </div>
+                  {jet.capacity && (
+                    <div className="flex items-center">
+                      <Users className="h-5 w-5 mr-2" />
+                      {jet.capacity} Passengers
+                    </div>
+                  )}
+                  {jet.locationDetail && (
+                    <div className="flex items-center">
+                      <Plane className="h-5 w-5 mr-2" />
+                      {jet.locationDetail}
+                    </div>
+                  )}
                 </div>
                 <p className="text-gray-600 leading-relaxed">
-                  {jet.description}
+                  {jet.description || `Experience the pinnacle of private aviation aboard ${jet.brand || 'a world-class private jet'} departing from ${jet.location}. This exclusive charter offers unmatched comfort, privacy, and flexibility for your journey.`}
                 </p>
               </div>
             </div>
@@ -104,7 +167,7 @@ const JetDetail = () => {
                     <p className="text-3xl font-semibold text-gray-800">
                       ${jet.price.toLocaleString()}
                     </p>
-                    <p className="text-sm text-gray-500">per day</p>
+                    <p className="text-sm text-gray-500">per charter</p>
                   </div>
                   <div className="space-y-4">
                     <Calendar
@@ -126,7 +189,7 @@ const JetDetail = () => {
                             {bookingConfirmed ? "Booking Confirmed!" : "Booking Request"}
                           </SheetTitle>
                           <SheetDescription>
-                            {bookingConfirmed 
+                            {bookingConfirmed
                               ? "Your booking has been confirmed. Please proceed with payment or manage your booking."
                               : "Please review your booking details"}
                           </SheetDescription>
@@ -135,7 +198,7 @@ const JetDetail = () => {
                           <div className="space-y-4">
                             <div className="flex justify-between items-center">
                               <div>
-                                <h3 className="font-semibold">{jet.name}</h3>
+                                <h3 className="font-semibold">{jet.brand || jet.title}</h3>
                                 <p className="text-sm text-gray-500">
                                   {jet.location}
                                 </p>
@@ -144,7 +207,7 @@ const JetDetail = () => {
                                 <p className="font-semibold">
                                   ${jet.price.toLocaleString()}
                                 </p>
-                                <p className="text-sm text-gray-500">per day</p>
+                                <p className="text-sm text-gray-500">per charter</p>
                               </div>
                             </div>
                             <div className="border-t pt-4">
@@ -156,7 +219,7 @@ const JetDetail = () => {
                             </div>
                             <div className="border-t pt-4">
                               <h4 className="font-semibold mb-2">Passengers</h4>
-                              <p>Up to {jet.capacity} passengers</p>
+                              <p>Up to {jet.capacity || 14} passengers</p>
                             </div>
                             {bookingConfirmed ? (
                               <div className="space-y-3">
@@ -174,14 +237,14 @@ const JetDetail = () => {
                                   </div>
                                 ) : (
                                   <>
-                                    <Button 
+                                    <Button
                                       className="w-full bg-black hover:bg-gray-800 text-white"
                                       onClick={() => setShowPayment(true)}
                                     >
                                       Proceed to Payment
                                     </Button>
-                                    <Button 
-                                      variant="outline" 
+                                    <Button
+                                      variant="outline"
                                       className="w-full"
                                       onClick={() => {
                                         setBookingConfirmed(false);
@@ -194,7 +257,7 @@ const JetDetail = () => {
                                 )}
                               </div>
                             ) : (
-                              <Button 
+                              <Button
                                 className="w-full bg-black hover:bg-gray-800 text-white"
                                 onClick={() => setBookingConfirmed(true)}
                               >

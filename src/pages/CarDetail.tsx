@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
@@ -8,7 +7,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent } from "@/components/ui/card";
 import { DateRange } from "react-day-picker";
 import { addDays } from "date-fns";
-import { MapPin, Gauge, Clock, ArrowLeft, Star } from "lucide-react";
+import { MapPin, Gauge, ArrowLeft, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -17,23 +16,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-
-// This would normally come from a database or API
-const carDetail = {
-  id: "bugatti-chiron",
-  name: "Bugatti Chiron",
-  image: "https://images.unsplash.com/photo-1535732820275-9ffd998cac22?auto=format&fit=crop&q=80&w=1000",
-  images: [
-    "https://images.unsplash.com/photo-1535732820275-9ffd998cac22?auto=format&fit=crop&q=80&w=1000",
-    "https://images.unsplash.com/photo-1616422285623-13ff0162193c?auto=format&fit=crop&q=80&w=1000",
-    "https://images.unsplash.com/photo-1600712242805-5f78671b24da?auto=format&fit=crop&q=80&w=1000"
-  ],
-  price: 15000,
-  location: "Dubai",
-  topSpeed: "420 km/h",
-  acceleration: "0-100 km/h in 2.4s",
-  description: "The Bugatti Chiron is the fastest, most powerful, and exclusive production super sports car in Bugatti's history. Its sophisticated design, innovative technology, and iconic, performance-oriented form make it a unique masterpiece of art, form and technique, that pushes boundaries beyond imagination."
-};
+import { supercars } from "@/data/experiences";
 
 const CarDetail = () => {
   const { id } = useParams();
@@ -43,9 +26,37 @@ const CarDetail = () => {
   });
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  // In a real app, we would fetch the car details based on the ID
-  const car = carDetail;
+  // Find the car from our data
+  const car = supercars.find(c => c.id === id);
+
+  if (!car) {
+    return (
+      <>
+        <Navbar />
+        <main className="pt-16 min-h-screen bg-gray-50 flex items-center justify-center">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold mb-4">Car not found</h1>
+            <Link to="/cars" className="text-blue-500 hover:underline">
+              Back to Cars
+            </Link>
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  // Get images array or fallback to single image
+  const images = car.images || [car.image];
+
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % images.length);
+  };
+
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
 
   return (
     <>
@@ -63,36 +74,88 @@ const CarDetail = () => {
           </div>
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
-              <div className="aspect-[16/9] overflow-hidden rounded-lg relative">
-                <img
-                  src={car.image}
-                  alt={car.name}
-                  className="w-full h-full object-cover"
-                />
-                <button className="absolute top-4 right-4 p-2 rounded-full bg-white/80 hover:bg-white">
-                  <Star className="h-5 w-5" />
-                </button>
+              {/* Image Carousel */}
+              <div className="relative">
+                <div className="aspect-[16/9] overflow-hidden rounded-lg relative">
+                  <img
+                    src={images[currentImageIndex]}
+                    alt={`${car.brand || car.title} - Image ${currentImageIndex + 1}`}
+                    className="w-full h-full object-cover transition-opacity duration-300"
+                  />
+                  <button className="absolute top-4 right-4 p-2 rounded-full bg-white/80 hover:bg-white">
+                    <Star className="h-5 w-5" />
+                  </button>
+                  
+                  {/* Navigation arrows */}
+                  {images.length > 1 && (
+                    <>
+                      <button
+                        onClick={prevImage}
+                        className="absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 hover:bg-black/70 text-white transition-colors"
+                      >
+                        <ChevronLeft className="h-6 w-6" />
+                      </button>
+                      <button
+                        onClick={nextImage}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 hover:bg-black/70 text-white transition-colors"
+                      >
+                        <ChevronRight className="h-6 w-6" />
+                      </button>
+                    </>
+                  )}
+                </div>
+                
+                {/* Thumbnail dots */}
+                {images.length > 1 && (
+                  <div className="flex justify-center gap-2 mt-4">
+                    {images.map((_, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setCurrentImageIndex(index)}
+                        className={`w-2 h-2 rounded-full transition-colors ${
+                          index === currentImageIndex ? 'bg-black' : 'bg-gray-300 hover:bg-gray-400'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {/* Thumbnail strip */}
+                {images.length > 1 && (
+                  <div className="flex gap-2 mt-4 overflow-x-auto pb-2">
+                    {images.map((img, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setCurrentImageIndex(index)}
+                        className={`flex-shrink-0 w-20 h-14 rounded-lg overflow-hidden border-2 transition-colors ${
+                          index === currentImageIndex ? 'border-black' : 'border-transparent hover:border-gray-300'
+                        }`}
+                      >
+                        <img src={img} alt={`Thumbnail ${index + 1}`} className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
+
               <div>
                 <h1 className="text-3xl font-semibold text-gray-800 mb-4">
-                  {car.name}
+                  {car.brand || car.title}
                 </h1>
                 <div className="flex flex-wrap gap-4 text-gray-500 mb-6">
                   <div className="flex items-center">
                     <MapPin className="h-5 w-5 mr-2" />
                     {car.location}
                   </div>
-                  <div className="flex items-center">
-                    <Gauge className="h-5 w-5 mr-2" />
-                    {car.topSpeed}
-                  </div>
-                  <div className="flex items-center">
-                    <Clock className="h-5 w-5 mr-2" />
-                    {car.acceleration}
-                  </div>
+                  {car.locationDetail && (
+                    <div className="flex items-center">
+                      <Gauge className="h-5 w-5 mr-2" />
+                      {car.locationDetail}
+                    </div>
+                  )}
                 </div>
                 <p className="text-gray-600 leading-relaxed">
-                  {car.description}
+                  {car.description || `Experience the thrill of driving a ${car.brand || 'luxury supercar'} through the stunning streets of ${car.location}. This exclusive rental offers an unforgettable driving experience with world-class performance and head-turning style.`}
                 </p>
               </div>
             </div>
@@ -102,7 +165,7 @@ const CarDetail = () => {
                   <div className="text-center mb-6">
                     <p className="text-sm text-gray-500">from</p>
                     <p className="text-3xl font-semibold text-gray-800">
-                      ${car.price.toLocaleString()}
+                      €{car.price.toLocaleString()}
                     </p>
                     <p className="text-sm text-gray-500">per day</p>
                   </div>
@@ -135,14 +198,14 @@ const CarDetail = () => {
                           <div className="space-y-4">
                             <div className="flex justify-between items-center">
                               <div>
-                                <h3 className="font-semibold">{car.name}</h3>
+                                <h3 className="font-semibold">{car.brand || car.title}</h3>
                                 <p className="text-sm text-gray-500">
                                   {car.location}
                                 </p>
                               </div>
                               <div className="text-right">
                                 <p className="font-semibold">
-                                  ${car.price.toLocaleString()}
+                                  €{car.price.toLocaleString()}
                                 </p>
                                 <p className="text-sm text-gray-500">per day</p>
                               </div>
